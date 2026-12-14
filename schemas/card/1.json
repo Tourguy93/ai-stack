@@ -1,0 +1,5 @@
+{"$schema":"https://json-schema.org/draft/2020-12/schema","title":"card/1","type":"array","minItems":1,"maxItems":1,
+ "items":{"type":"object","required":["module","view","title","headline","level","hidden","html"],
+  "properties":{"module":{"type":"string"},"view":{"type":"string"},"title":{"type":"string"},
+   "headline":{"type":["string","null"]},"level":{"enum":["none","info","attention","alert"]},
+   "hidden":{"type":"boolean"},"html":{"type":"string"}},"additionalProperties":false}}

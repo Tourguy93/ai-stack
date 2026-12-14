@@ -1,0 +1,6 @@
+# module repository            version   (bundled into skills/ by the build workflow)
+ai-stack-calendar-agenda       1.0.0
+ai-stack-weather               1.0.0
+ai-stack-attention             1.0.0
+ai-stack-closing-notes         1.0.0
+ai-stack-composer              1.0.0

@@ -1,0 +1,4 @@
+{"$schema":"https://json-schema.org/draft/2020-12/schema","title":"page/1","type":"array","minItems":1,"maxItems":1,
+ "items":{"type":"object","required":["page","html","cards_used","cards_missing"],
+  "properties":{"page":{"type":"string"},"html":{"type":"string"},"cards_used":{"type":"array"},
+   "cards_missing":{"type":"array"},"url":{"type":["string","null"]}}}}

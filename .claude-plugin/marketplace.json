@@ -1,0 +1,5 @@
+{
+  "name": "ai-stack",
+  "owner": {"name": "Tourguy93"},
+  "plugins": [{"name": "ai-stack", "source": "./", "description": "Runner, maintainer and bundled module skills"}]
+}

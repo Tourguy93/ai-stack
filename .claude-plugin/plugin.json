@@ -1,0 +1,6 @@
+{
+  "name": "ai-stack",
+  "version": "0.1.0",
+  "description": "Modular personal automation stack: a runner that executes typed, wired module skills deterministically, with AI only for judgement, repair and improvement.",
+  "author": {"name": "Tourguy93"}
+}
