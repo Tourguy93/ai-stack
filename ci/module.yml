@@ -1,0 +1,33 @@
+# Shared pipeline, called by every module repository:
+#   jobs: { stack: { uses: Tourguy93/ai-stack/.github/workflows/module.yml@v1 } }
+name: ai-stack module pipeline
+on:
+  workflow_call: {}
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/checkout@v4
+        with: { repository: Tourguy93/ai-stack, ref: v1, path: .ai-stack }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install pyyaml jsonschema
+      - name: Fixtures
+        run: python .ai-stack/tools/test_module.py . --schemas .ai-stack/schemas
+      - name: Repair limits (pull requests from repair/* branches)
+        if: startsWith(github.head_ref, 'repair/')
+        run: python .ai-stack/tools/check_change.py --base origin/${{ github.base_ref }} --allowed scripts/ templates/ fixtures/ --bump patch
+  release:
+    needs: check
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tag the version in module.yaml
+        run: |
+          v=$(python -c "import yaml;m=yaml.safe_load(open('module.yaml'));print(m['name']+'@'+str(m['version']))")
+          git tag "$v" && git push origin "$v" || echo "tag exists"
+      # Next: open a pull request in Tourguy93/ai-stack bumping modules.lock (needs a token with access to that repo).
