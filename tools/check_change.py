@@ -22,7 +22,7 @@ def main():
     ap.add_argument("--allowed", nargs="+", required=True)
     ap.add_argument("--bump", choices=["patch", "minor", "major"], default="patch")
     a = ap.parse_args()
-    changed = [f for f in git("diff", "--name-only", a.base, "HEAD").split() if f]
+    changed = [f for f in git("diff", "--name-only", a.base).split() if f]
     always = {"module.yaml", "CHANGELOG.md"}
     outside = [f for f in changed if f not in always and not any(f.startswith(p) for p in a.allowed)]
     old = yaml.safe_load(git("show", f"{a.base}:module.yaml"))
