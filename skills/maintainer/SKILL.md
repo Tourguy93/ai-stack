@@ -23,7 +23,7 @@ description: Repairs a failed ai-stack module script on a branch, or reviews a m
    must pass on all old cases and the new one.
 6. **Release**: bump the patch version in `module.yaml`, add a `## <version>` entry to
    `CHANGELOG.md`, commit as `fix(<module>): <what> [auto-repair]` with the error and
-   test result in the body, then `python3 tools/check_change.py --base main --allowed scripts/ templates/ --bump patch`.
+   test result in the body, then `python3 tools/check_change.py --base main --allowed scripts/ templates/ fixtures/ --bump patch`.
    On a remote, open a pull request; CI repeats the checks and auto-merges a passing patch.
    Locally, merge to main and tag `<module>@<version>`, then bump `modules.lock`.
 7. **Resume**: `$R reset <instance>` then `$R next <target>`.
