@@ -1,5 +1,5 @@
 # Shared pipeline, called by every module repository:
-#   jobs: { stack: { uses: Tourguy93/ai-stack/.github/workflows/module.yml@v1 } }
+#   jobs: { stack: { uses: Tourguy93/ai-stack/.github/workflows/module.yml@main } }
 name: ai-stack module pipeline
 on:
   workflow_call: {}
@@ -10,7 +10,7 @@ jobs:
       - uses: actions/checkout@v4
         with: { fetch-depth: 0 }
       - uses: actions/checkout@v4
-        with: { repository: Tourguy93/ai-stack, ref: v1, path: .ai-stack }
+        with: { repository: Tourguy93/ai-stack, ref: main, path: .ai-stack }
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
       - run: pip install pyyaml jsonschema
