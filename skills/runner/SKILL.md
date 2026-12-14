@@ -11,9 +11,11 @@ The runner script does everything deterministic. You do only what it hands back.
 
 1. Get the three trees into the workspace: the plugin (this repo), the modules
    (bundled under `skills/` or cloned module repos) and `ai-stack-config`.
-2. Pull the store from Drive (`AI/store/`, or the folder the scheduled task names)
-   into a local `store/` folder: `data/`, `cards/`, `state/`. Only the latest file
-   per folder is needed.
+2. Pull the store from Drive into a local `store/` folder: `data/` and `cards/` (the latest
+   file per folder is enough) and all of `state/`. State is append-only: each update is a new
+   file `<name>--<stamp>.json`, and the runner reads the newest per name. If Drive holds two
+   files with the same name (older runs), save them locally as `<name>--<modifiedTime>.json`
+   so the newest still wins.
 3. `R="python3 runner/runner.py --config <config> --modules <modules> --store store --schemas schemas --run <run-id>"`
 4. `$R validate` must report `"valid": true`. If not, stop and report the errors.
 
@@ -41,6 +43,7 @@ If a tool step fails twice (site down, connector error), `$R fail <instance> <st
 ## Finish
 
 1. Upload every new file under `store/data/`, `store/cards/`, `store/state/` and
-   `store/runs/<run-id>/` to the Drive store, keeping the same relative paths.
+   `store/runs/<run-id>/` to the Drive store, keeping the same relative paths. Every file is
+   new: never overwrite or delete a file in the store.
 2. A composer's `publish` step returns the page; publish it as instructed there.
 3. Report: instances run, reused, failed, repaired; anything waiting for the owner.

@@ -203,11 +203,22 @@ def prepare(st, iid):
                 shutil.copy(src, os.path.join(w, "in", f"{port}.json"))
     with open(os.path.join(w, "config.json"), "w") as f:
         json.dump(st.config_of(iid), f, indent=2)
-    sdir = os.path.join(st.a.store, "state", iid)
-    if os.path.isdir(sdir):
-        for p in glob.glob(os.path.join(sdir, "*.json")):
-            shutil.copy(p, os.path.join(w, "state"))
+    for base, p in latest_state(st, iid).items():
+        shutil.copy(p, os.path.join(w, "state", base))
     return w
+
+
+def latest_state(st, iid):
+    """State is append-only: every update is a new file <name>--<stamp>.json.
+    The newest file per name wins; an undated legacy <name>.json counts as oldest."""
+    best = {}
+    for p in glob.glob(os.path.join(st.a.store, "state", iid, "*.json")):
+        fn = os.path.basename(p)
+        stem, _, stamp = fn[:-5].partition("--")
+        base = stem + ".json"
+        if base not in best or stamp > best[base][0]:
+            best[base] = (stamp, p)
+    return {b: p for b, (s, p) in best.items()}
 
 
 def commit(st, iid, pr):
@@ -236,16 +247,18 @@ def commit(st, iid, pr):
         with open(dest, "w") as f:
             json.dump(doc, f, indent=2, ensure_ascii=False)
         written.append(os.path.relpath(dest, st.a.store))
-    # state: keep a history copy before replacing
+    # state: append-only. A changed state file becomes a new dated file; nothing is overwritten.
     sdir = os.path.join(st.a.store, "state", iid)
-    new_state = glob.glob(os.path.join(w, "state", "*.json"))
-    if new_state:
-        os.makedirs(os.path.join(sdir, "_history"), exist_ok=True)
-        for old in glob.glob(os.path.join(sdir, "*.json")):
-            shutil.copy(old, os.path.join(sdir, "_history", f"{stamp}-{os.path.basename(old)}"))
-        for p in new_state:
-            shutil.copy(p, sdir)
-            written.append(os.path.relpath(os.path.join(sdir, os.path.basename(p)), st.a.store))
+    before = latest_state(st, iid)
+    for p in glob.glob(os.path.join(w, "state", "*.json")):
+        base = os.path.basename(p)
+        old = before.get(base)
+        if old and open(old, "rb").read() == open(p, "rb").read():
+            continue
+        os.makedirs(sdir, exist_ok=True)
+        dest = os.path.join(sdir, f"{base[:-5]}--{stamp}.json")
+        shutil.copy(p, dest)
+        written.append(os.path.relpath(dest, st.a.store))
     pr["instances"][iid]["written"] = written
     return None
 
